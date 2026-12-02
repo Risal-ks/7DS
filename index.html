@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Seven Deadly Sins: Adam Vale</title>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;background:#0e0c0c;color:#eee6dc;font-family:Georgia,'Times New Roman',serif;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#g{max-width:960px;margin:0 auto;position:relative}
+canvas{display:block;margin:0 auto;width:min(100%,calc(60vh*16/9));height:auto;image-rendering:pixelated;background:#000}
+#ui{position:absolute;inset:0;overflow:auto;background:#0e0c0cf0;padding:12px;display:none;touch-action:pan-y}
+#ui h1{font-size:20px;text-align:center;margin:6px 0}#ui p{font-size:13px;color:#a99d90;text-align:center}
+.b{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:11px;border:1px solid #6b625a;border-left:6px solid var(--c,#888);background:#1d1818;color:#eee6dc;font:inherit;text-align:left;border-radius:6px}
+.b small{display:block;color:#a99d90}.b:disabled{opacity:.4}
+#dlg{position:absolute;left:3%;right:3%;bottom:2%;display:none;background:#0e0c0ce8;border:2px solid var(--c,#888);border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.4;min-height:44px}
+#dlg b{display:block;color:var(--c,#e8c14a);font-size:12px;letter-spacing:1px}
+#ctl{display:flex;justify-content:space-between;gap:8px;padding:8px;max-width:960px;margin:0 auto}
+#ctl div{display:flex;gap:6px}
+#ctl button{min-width:54px;height:54px;padding:0 8px;border-radius:50%;border:2px solid #9a8f84;background:#1d1818;color:#eee6dc;font:bold 12px Georgia,serif;touch-action:none}
+#ctl .a button{border-color:var(--c,#e8c14a)}
+#mu{position:absolute;right:6px;top:6px;width:34px;height:34px;border-radius:50%;border:1px solid #6b625a;background:#0008;color:#eee6dc}
+</style></head><body>
+<div id="g"><canvas id="cv" width="640" height="360"></canvas><div id="dlg"></div><div id="ui"></div><button id="mu">&#9834;</button></div>
+<div id="ctl"><div><button data-k="l">&#9664;</button><button data-k="r">&#9654;</button></div>
+<div class="a"><button data-k="b">BLOCK</button><button data-k="d">DASH</button><button data-k="j">JUMP</button><button data-k="a">ATTACK</button><button data-k="p">POWER</button></div></div>
+<script>
+const $=i=>document.getElementById(i),cv=$('cv'),x=cv.getContext('2d'),GY=300,W=2400;
+const V=[
+{n:'Prologue',who:'Adam Vale',era:'The Normal Kingdom',c:'#d0524a',pw:'Thin Red Fire',s:7,p:'ember',f:110,t:240,sky:['#1a1020','#3a2030'],boss:'The Witness',mem:'The fall is remembered: the Higher Being took the one he loved.',ch:['The Red-and-Blue Thread|The Village|Adam: Then I will stop being mortal.','Voices in the Square|Cobblestone Market|Broker: An ember from a fallen god sleeps in the crypts.','The Price of Fire|Stone Cellars and Ancient Crypts|Crypt Keeper: It will hollow you out.|Crimson Warden','The Bridge of Iron|The Castle and Training Hall|Aldric: You are only looking for something big enough to kill.|Captain Aldric','Seven Threads|The Astral Bridge|Witness: You traded your honour for a spark. Was it enough?|!The Witness']},
+{n:'Pride',who:'Lucius Varro',era:'Rome, AD 80',c:'#e8c14a',pw:'Divine Aegis',s:0,p:'ember',f:98,t:260,sky:['#2a1010','#6a3a20'],boss:'Gaius Marcellus Corvus',ans:'No.',mem:'Memory 1 of 7: Adam would not retreat, and that is why he lost them.',ch:['The Insult|Triumphal Avenue|Pollio: The laurel goes to Marcellus.|Praetorian Centurion','The Kneeling Senate|The Senate Steps|Cassia: You had the proof. You did not need the knife.|Senate Prefect','The Crowd|The Colosseum|Crowd: Varro! Varro!|Ferox','The Iron|Circus Maximus|Titus Brand: The legion kneels by choice.|Decimus Rhoe','The Last Retreat|Fallen Legion Field|Marcellus: I never wanted your triumph. I wanted you home.|!Gaius Marcellus Corvus']},
+{n:'Greed',who:'Captain Elias Crowe',era:'Caribbean and El Dorado, 1715',c:'#d4a017',pw:'Cursed Touch',s:1,p:'spark',f:123,t:230,sky:['#06262a','#0c4a48'],boss:'Mara',ans:'Nearly.',mem:'Memory 2 of 7: Adam tried to keep everything, and lost the one thing that mattered.',ch:['The Map and the Debt|Port Town Docks|Mara: Down to the cellars, Captain. Now.','The Price of Passage|Boarding Decks and Stormy Cliffs|Garrick: Cut the chests loose!|Captain Barnaby Vance','Three Keys, Three Names|Smuggler Caves and Jungle Shrines|Ned: Only a willing hand turns the key.','The Golden King|El Dorado|Mara: Take one chest. Walk out with me.|!Mara']},
+{n:'Wrath',who:'Eirik Skarsen',era:'Norway and Valhalla, AD 870',c:'#e0452b',pw:'Blood Fire',s:2,p:'snow',f:82,t:210,sky:['#0a1626','#2a3a50'],boss:'Halvard',ans:'(Eirik roars.)',mem:'Memory 3 of 7: Adam swung before he looked, and hurt the one he swore to save.',ch:['The Ashes of Home|Smoldering Village|Astrid: Help me rebuild before night freezes the valley.','Blood in the Snow|The Foss-Forest|Astrid: Put your hands in the snow. Let the fire drop.','The Old Feud|Fjord Raid-Camp|Torstein: You killed my brother.|Jarl Torstein','The Blind Fire|Glacial Ascent|Astrid: You do not need the knife, Eirik.','Endless War|Gates of Valhalla|Halvard: I only want to see my son again.|!Halvard']},
+{n:'Envy',who:'Julian Ashby',era:'Victorian London, 1888',c:'#3fae6a',pw:'Mirror Soul',s:3,p:'rain',f:104,t:250,sky:['#0c1a18','#26403a'],boss:'Edmund Sterling',ans:'I have never looked better.',mem:'Memory 4 of 7: Adam traded who he was for a mask, and became a stranger to the one who knew his name.',ch:['The Borrowed Coat|Poorman\'s Dock and Alleyway|Clara: Come inside before the fog gets in your lungs.','The Clerk\'s Ledger|Gaslit Offices and Forgery Dens|Rook: Nobody steals from my presses.|Rook','The Glass Beneath London|The Mirror Maker\'s Workshop|Mirror Maker: Scrape the old silver clean.','One Face Higher|Edmund\'s Estate|Clara: You are wearing a stranger\'s eyes.','Nobody Behind the Glass|Edmund\'s Masquerade|Edmund: If you needed money, you only had to ask.|!Edmund Sterling']},
+{n:'Lust',who:'Lucien Moreau',era:'Paris, 1925',c:'#c43c8c',pw:'Siren\'s Whisper',s:4,p:'petal',f:117,t:220,sky:['#1c0a22','#4a1a4a'],boss:'Elise',ans:'Again.',mem:'Memory 5 of 7: Adam mistook control for devotion, and drove away the heart he feared losing.',ch:['The Encore|Les Années Folles|Lucien: Put the bottle down and look at me.','The City Listens|Parisian Rooftops and Checkpoints|Delacroix: Wax in my ears will not save me.|Inspector Delacroix','The Choir Below|Rival Gang Hideouts|Marcel: Nobody buys my crew.|Marcel','Proof of Loyalty|The Catacombs|Lucien: Prove you will follow me into the dark.','Adored on Command|Underground Cult Sanctuary|Elise: You want an audience that cannot walk out.|!Elise']},
+{n:'Gluttony',who:'Count Viktor Dragomir',era:'Transylvania, 1450',c:'#8a5a2b',pw:'Devouring Maw',s:5,p:'snow',f:73,t:270,sky:['#14101c','#3a2a3a'],boss:'The Devouring Maw',ans:'Bring me the next valley.',mem:'Memory 6 of 7: Adam kept feeding his hunger for strength until nothing of the man he protected remained.',ch:['The Padlocked Harvest|Starving Village and Grain Storehouse|Radu: How do our children live until spring?|Radu the Blacksmith','The Tithe of Flesh|Hungry Woods and Tax Crossroads|Sorin: The men whisper about the shadow teeth.','The Siege Within|Castle Battlements|Viktor: Old friends should never be parted.','The Last Feast|The Banquet Hall|Ilinca: The siege ended thirty years ago.','Never Enough|The Devouring Maw|Viktor: Bring me the next valley.|!The Devouring Maw']},
+{n:'Sloth',who:'Ren Kurosawa',era:'Tokyo and Dream Atlantis, 2089',c:'#5a8fd8',pw:'Dream Prison',s:6,p:'rain',f:130,t:280,sky:['#08122a','#183a6a'],boss:'The Waking Echo',ans:'Five more minutes.',mem:'Memory 7 of 7: Adam wished time would stop so he would not feel the loss, and that let the Witness break him.',ch:['One More Shift|Neo-Tokyo Ruins|Ren: One more run, then I sleep.','Deep Dive|Sleep-Pod Dive Clinic|Dr. Sato: The city is flaking into dust.','The Falling City|The Interstitial Rift|Yuna: Please wake up before the roof gives way.','Endless Morning|Dream Atlantis, Temple of Sloth|Waking Echo: The seawall broke, Ren.|!The Waking Echo']},
+{n:'The Return',who:'Adam Vale: Original Sin',era:'Hell and the seven worlds',c:'#b01030',pw:'Original Sin',s:8,p:'ember',f:65,t:200,sky:['#240606','#5a1408'],boss:'The Higher Being',mem:'',ch:['Seven Voices, One Scar|The Astral Bridge|Witness: You gathered every crown. Was it enough?|!The Witness','The Eightfold Labyrinth|Hell: The Shattered Convergence|Charon: Seven relics wait. Do not stop.|Valhalla-Maw Juggernaut','The Price of Returning|Sanctum of the Higher Being|Higher Being: Give it up, and she lives.|!The Higher Being']}];
+let done=new Set();try{done=new Set(JSON.parse(localStorage.ss||'[]'))}catch(e){}
+const save=()=>{try{localStorage.ss=JSON.stringify([...done])}catch(e){}};
+const cl=(a,b,c)=>Math.max(b,Math.min(c,a)),Q=v=>Math.round(v/2)*2,rnd=Math.random;
+// ---- audio
+let AC=null,mi=0,mon=1,mv=0,boss=0;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=='suspended')AC.resume()}
+function tone(f,d,ty,v,sl){if(!AC||!mon)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=ty||'square';o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(Math.max(20,f*sl),t+d);g.gain.setValueAtTime(v||.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}
+function noise(d,v,fr){if(!AC||!mon)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(rnd()*2-1)*(1-i/n);const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.frequency.value=fr||1500;s.buffer=b;g.gain.value=v||.15;s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}
+const SFX={slash:()=>{noise(.1,.1,3000);tone(500,.1,'sawtooth',.04,.4)},hit:()=>{noise(.12,.25,900);tone(120,.12,'square',.1,.5)},jump:()=>tone(260,.15,'square',.05,2),dash:()=>{noise(.18,.12,2500);tone(300,.18,'sawtooth',.04,.3)},block:()=>{tone(900,.08,'square',.1);noise(.06,.15,4000)},parry:()=>{tone(1400,.25,'triangle',.14,1.5);noise(.1,.2,5000)},hurt:()=>{noise(.2,.3,500);tone(90,.25,'sawtooth',.1,.5)},power:()=>{tone(200,.5,'sawtooth',.09,4);noise(.3,.12,1200)},boom:()=>{noise(.5,.4,300);tone(60,.4,'sine',.2,.4)},fin:()=>{tone(80,1,'sawtooth',.15,.3);noise(.8,.3,600)}};
+const sfx=n=>{try{SFX[n]()}catch(e){}};
+function music(v){clearInterval(mi);const s=[0,3,5,7,10,12,7,3],b=V[v].f;let n=0;mi=setInterval(()=>{if(!mon||!AC)return;tone(b*2**(s[n%8]/12)*2,.22,'triangle',boss?.06:.035);if(n%4==0)tone(b,.5,'sine',.09);if(boss&&n%2==0)tone(b*2**(s[(n+3)%8]/12),.12,'square',.025);n++},V[v].t)}
+// ---- input
+const K={};let G=null;
+function press(k,d){K[k]=d;if(!d||!G||G.lock)return;const p=G.p;
+ if(k=='j'){p.jb=.12}
+ if(k=='d'&&p.dc<=0){p.dt=.2;p.dc=.55;p.inv=.28;sfx('dash')}
+ if(k=='a'&&p.ac<=0)atk();if(k=='p'&&p.pc<=0)pow();if(k=='b')p.bt=0}
+document.querySelectorAll('#ctl button').forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();ac();press(k,1)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>press(k,0)});
+$('mu').onclick=()=>{mon=!mon;$('mu').style.opacity=mon?1:.4};
+// ---- dialogue
+let dq=[],dcb=null,dtx='',di=0,dtm=0;
+function talk(lines,cb,c){dq=lines.slice();dcb=cb;G&&(G.lock=1);nextD(c)}
+function nextD(c){const l=dq.shift();if(!l){$('dlg').style.display='none';G&&(G.lock=0);const f=dcb;dcb=null;f&&f();return}
+ const i=l.indexOf(':'),nm=i>0&&i<26?l.slice(0,i):'',tx=i>0&&i<26?l.slice(i+1).trim():l;dtx=tx;di=0;const d=$('dlg');d.style.display='block';d.style.setProperty('--c',c||(G?V[G.v].c:'#e8c14a'));d.innerHTML='<b>'+nm.toUpperCase()+'</b><span id="dt"></span>';clearInterval(dtm);dtm=setInterval(()=>{di++;const e=$('dt');if(e)e.textContent=dtx.slice(0,di);if(di>=dtx.length)clearInterval(dtm)},28)}
+$('dlg').onpointerdown=e=>{e.preventDefault();ac();if(di<dtx.length){di=dtx.length;$('dt').textContent=dtx;clearInterval(dtm)}else nextD()};
+// ---- menus
+const ui=h=>{const u=$('ui');u.innerHTML=h;u.style.display=h?'block':'none'};
+function hub(){G=null;boss=0;clearInterval(mi);let all=1,h='<h1>Seven Deadly Sins: Adam Vale</h1><p>Landscape works best. Finish the Prologue, then any Sin, then the Return.</p>';
+ V.forEach((v,i)=>{const n=v.ch.filter((_,c)=>done.has(i+'-'+c)).length,full=n==v.ch.length;if(i>0&&i<8&&!full)all=0;const un=i==0||(i<8&&done.has('0-4'))||(i==8&&all&&done.has('0-4'));
+  h+=`<button class="b" style="--c:${v.c}" ${un?'':'disabled'} onclick="vol(${i})">${v.n}: ${v.who}<small>${un?v.era+' · '+v.pw+' · '+n+'/'+v.ch.length+(full?' ✓':''):'Locked'}</small></button>`});
+ ui(h)}
+function vol(i){const v=V[i];let h=`<h1 style="color:${v.c}">${v.n}: ${v.who}</h1><p>${v.era} · Power: ${v.pw}</p>`;
+ v.ch.forEach((c,j)=>{const a=c.split('|'),ok=j==0||done.has(i+'-'+(j-1));h+=`<button class="b" style="--c:${v.c}" ${ok?'':'disabled'} onclick="play(${i},${j})">${j+1}. ${a[0]}<small>${a[1]}${a[3]?(a[3][0]=='!'?' · Boss: '+a[3].slice(1):' · '+a[3]):''}${done.has(i+'-'+j)?' ✓':''}</small></button>`});
+ ui(h+'<button class="b" onclick="hub()">Back</button>')}
+// ---- level
+function play(vi,ci){ac();ui('');const v=V[vi],a=v.ch[ci].split('|'),isB=a[3]&&a[3][0]=='!',mid=a[3]&&!isB?a[3]:null;boss=!!isB;music(vi);
+ const pl=[];for(let px=320;px<W-500;px+=190+rnd()*130)pl.push({x:Math.round(px),y:rnd()<.5?230:165,w:Math.round(80+rnd()*60)});
+ const es=[],n=7+ci,ty=vi==8?[0,1,2,3]:[0,0,1,2,3];
+ for(let i=0;i<n;i++){const t=ty[i%ty.length];es.push({x:520+i*(W-1300)/n,t,hp:[3,2,8,2][t],mx:[3,2,8,2][t],w:t==2?24:16,h:t==2?32:24,y:t==1?170:GY-24,kv:0,st:0,ch:0,cd:0,fl:0,tm:rnd()*2})}
+ if(mid)es.push({x:W-640,t:2,hp:16,mx:16,w:28,h:38,y:GY-38,kv:0,st:0,ch:0,cd:0,fl:0,tm:0,mid:mid});
+ if(isB){const hp=vi==8&&ci==2?90:vi==0?50:36+vi*3;es.push({x:W-300,t:4,hp,mx:hp,w:34,h:50,y:GY-50,kv:0,st:0,ch:0,cd:0,fl:0,tm:2,boss:a[3].slice(1),vx:0,at:0,wu:0})}
+ G={v:vi,c:ci,a,pl,es,pr:[],fx:[],bg:[],isB,mid,k:0,t:0,lose:0,ts:1,fin:0,lock:0,sh:0,fl:0,frz:0,slow:0,card:3,rot:0,pi:0,
+  p:{x:60,y:GY-30,w:14,h:30,vx:0,vy:0,f:1,hp:100,max:100,inv:0,sh:0,brk:0,cur:0,rage:0,id:100,fed:0,dc:0,dt:0,ac:0,pc:0,cb:0,cbt:0,as:0,bt:9,jm:0,jb:0,co:0,gr:0,sq:0,rt:0}};
+ for(let i=0;i<70;i++)G.bg.push({x:rnd()*640,y:rnd()*360,z:.3+rnd()*.9,r:rnd()*6});
+ last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+ setTimeout(()=>talk([a[2]],null,v.c),600)}
+let raf=0,last=0;
+// ---- combat
+const near=r=>G.es.filter(e=>e.hp>0&&Math.abs(e.x+e.w/2-G.p.x-7)<r&&Math.abs(e.y+e.h/2-G.p.y-15)<r).sort((a,b)=>Math.abs(a.x-G.p.x)-Math.abs(b.x-G.p.x));
+function burst(px,py,c,n,s){for(let i=0;i<n;i++){const a=rnd()*6.28,v=rnd()*s;G.fx.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,l:.3+rnd()*.4,c,s:2+(rnd()*3|0)*2})}}
+function hitE(e,d){if(e.boss&&G.v==0&&e.hp-d<e.mx*.35&&!G.lose){e.hp=e.mx*.35;return}const f=G.p.x<e.x?1:-1;e.hp-=d;e.fl=.1;e.kv=f*(e.t==2?50:e.t==4?20:180);burst(e.x+e.w/2,e.y+e.h/2,'#fff',6,160);G.frz=.05;G.sh=Math.max(G.sh,3);G.fl=.04;sfx('hit');
+ if(e.hp<=0){burst(e.x+e.w/2,e.y+e.h/2,V[G.v].c,16,220);if(e.t==3)boom(e.x+8,e.y+10);if(!e.boss)G.k++;else finish(e)}}
+function boom(bx,by){sfx('boom');G.sh=9;burst(bx,by,'#ffb030',24,280);G.fx.push({r:60,x:bx,y:by,l:.3,c:'#ffb030'});if(Math.hypot(G.p.x-bx,G.p.y-by)<60)hurt(18,{x:bx});G.es.forEach(e=>{if(e.hp>0&&!e.boss&&Math.hypot(e.x-bx,e.y-by)<60)hitE(e,3)})}
+function atk(){const p=G.p;p.cb=p.cbt>0?(p.cb+1)%3:0;p.cbt=.5;p.ac=.28;p.as=.18;p.vx+=p.f*90;sfx('slash');const hx=p.x+7+p.f*26;G.fx.push({a:1,x:hx,y:p.y+14,f:p.f,l:.14,c:V[G.v].c,k:p.cb});
+ G.es.forEach(e=>{if(e.hp>0&&Math.abs(e.x+e.w/2-hx)<32&&Math.abs(e.y+e.h/2-p.y-14)<34){hitE(e,p.cb==2?2:1);if(G.v==3)p.rage=Math.min(100,p.rage+8)}})}
+function pow(){const p=G.p,i=G.v==8?(G.rot++%7)+1:G.v;p.pc=G.v==8?2.5:4;sfx('power');
+ if(i==0||i==1&&0){}
+ if(i==1){p.sh=2.5;p.brk=6.5;near(120).forEach(e=>e.st=2.5);ring('#e8c14a',120)}
+ if(i==2){near(120).forEach(e=>hitE(e,99));p.cur=Math.min(1,p.cur+.25);ring('#d4a017',120)}
+ if(i==3){const r=80+p.rage*.6;near(r).forEach(e=>hitE(e,2+(p.rage/30|0)));p.hp-=10;ring('#e0452b',r)}
+ if(i==4){const e=near(330)[0];if(e){hitE(e,99);p.hp=Math.min(p.max,p.hp+12);p.id=Math.max(0,p.id-25)}ring('#3fae6a',40)}
+ if(i==5){near(330).filter(e=>!(e.ch>0)).slice(0,3).forEach(e=>{e.ch=5;p.hp-=4});ring('#c43c8c',60)}
+ if(i==6){const l=near(90);l.forEach(e=>hitE(e,99));if(l.length){p.fed=4;p.hp=Math.min(p.max,p.hp+8*l.length)}ring('#8a5a2b',90)}
+ if(i==7){G.slow=4;p.max=Math.max(40,p.max-8);p.hp=Math.min(p.hp,p.max);ring('#5a8fd8',300)}
+ if(G.v==0){near(90).forEach(e=>hitE(e,3));ring('#d0524a',90)}
+ p.sh=p.sh>0?p.sh:p.sh}
+function ring(c,r){G.fx.push({r,x:G.p.x+7,y:G.p.y+15,l:.4,c});G.fl=.05}
+function hurt(d,src){const p=G.p;if(p.inv>0||p.dt>0||p.sh>0)return;
+ if(K.b){if(p.bt<.2){sfx('parry');G.fl=.07;G.frz=.1;G.sh=6;burst(p.x+7,p.y+15,'#fff',14,240);if(src&&src.st!==undefined)src.st=1.2;p.inv=.4;return}d*=.2;sfx('block');p.vx=-p.f*120;burst(p.x+7+p.f*8,p.y+15,'#ccc',5,120)}else{sfx('hurt');G.sh=7;G.fl=.05;p.vy=-180;p.vx=(src&&src.x>p.x?-1:1)*160}
+ if(G.v==1&&p.brk>0&&p.sh<=0)d*=2;p.hp-=d;p.inv=.5;if(G.v==3)p.rage=Math.min(100,p.rage+6);if(p.hp<=0)die()}
+function die(){G.over=1;cancelAnimationFrame(raf);ui(`<h1>${V[G.v].who} has fallen</h1><button class="b" onclick="play(${G.v},${G.c})">Try again</button><button class="b" onclick="vol(${G.v})">Back</button>`)}
+function finish(e){if(G.lose)return;G.fin=1.5;G.ts=.2;G.fl=.12;sfx('fin');G.fx.push({fin:1,l:1.4,x:e.x,y:e.y})}
+function endCh(){const v=V[G.v],vi=G.v,ci=G.c;done.add(vi+'-'+ci);save();G.lock=1;const out=[];
+ if(G.isB){if(G.lose)out.push('Witness: Seven pieces, seven centuries. The trial has begun.');else if(vi>0&&vi<8)out.push('Witness: Was it enough?',v.who.split(' ')[0]+': '+v.ans)}
+ if(G.isB&&vi>0&&vi<8)out.push('MEMORY: '+v.mem);
+ if(vi==8&&ci==2)out.push('Adam: She is one step away. I choose the crown.','Narrator: Every era remembers one name now: Adam Vale. Only the red-and-blue thread on his wrist stays the same.');
+ talk(out,()=>{if(ci+1<v.ch.length)vol(vi);else hub();if(vi==8&&ci==2)ui('<h1>The End</h1><p>All nine volumes are complete. Thank you for playing.</p><button class="b" onclick="hub()">Return to the hub</button>')},v.c)}
+// ---- loop
+function loop(n){let dt=Math.min(.04,(n-last)/1000);last=n;if(!G||G.over)return;if(G.frz>0){G.frz-=dt;dt=0}step(dt*G.ts);draw();raf=requestAnimationFrame(loop)}
+function step(dt){const p=G.p,v=V[G.v],i=G.v;if(G.lock&&!G.fin){G.t+=0;}
+ G.card-=dt;if(G.sh>0)G.sh*=.85;if(G.fl>0)G.fl-=dt;for(const k of['inv','sh','brk','fed','dc','dt','ac','pc','as','cbt','jb','co'])p[k]-=dt;G.slow-=dt;p.bt+=dt;
+ if(G.fin>0){G.fin-=dt/G.ts;if(G.fin<=0){G.fin=0;G.ts=1;endCh()}}
+ if(!G.lock){G.t+=dt;let d=(K.r?1:0)-(K.l?1:0);if(i==4&&p.id<25)d=-d;if(d)p.f=d;
+  const sp=(K.b?.4:p.as>0?.6:1)*160*(i==2?1-.5*p.cur:1);
+  p.vx=p.dt>0?p.f*440:p.vx+(d*sp-p.vx)*Math.min(1,dt*(d?14:10));
+  if(p.gr)p.co=.1;if(p.jb>0&&(p.co>0||p.jm<2)){if(!p.gr&&p.co<=0&&p.jm==0)p.jm=1;p.vy=p.gr||p.co>0?-500:-430;if(!p.gr&&p.co<=0)p.jm++;else p.jm=1;p.jb=0;p.co=0;sfx('jump');p.sq=-.25;burst(p.x+7,p.y+30,'#999',4,80)}
+  if(!K.j&&p.vy<-200)p.vy*=.6;
+  p.vy=Math.min(720,p.vy+(p.dt>0?0:1500)*dt);if(p.dt>0)p.vy=0;
+  p.x=cl(p.x+p.vx*dt,0,W+60);const py=p.y+p.h;p.y+=p.vy*dt;const was=p.gr;p.gr=0;
+  if(p.y+p.h>=GY){p.y=GY-p.h;p.gr=1}
+  if(p.vy>=0)G.pl.forEach(q=>{if(p.x+p.w>q.x&&p.x<q.x+q.w&&py<=q.y+3&&p.y+p.h>=q.y){p.y=q.y-p.h;p.gr=1}});
+  if(p.gr){if(!was&&p.vy>200){p.sq=.3;burst(p.x+7,p.y+30,'#999',5,100)}p.vy=0;p.jm=0}
+  if(p.dt>0&&G.t%.04<dt)G.fx.push({gh:1,x:p.x,y:p.y,f:p.f,l:.25,c:v.c});
+  if(i==3){p.rage=Math.max(0,p.rage-4*dt);if(p.rage>=100)p.hp-=3*dt}if(i==2)p.cur=Math.max(0,p.cur-.03*dt);if(i==4)p.id=Math.min(100,p.id+.8*dt);if(i==6&&p.fed<=0)p.hp-=1.5*dt;
+  if(p.hp<=0)die()}
+ p.sq*=.85;
+ const k=G.slow>0?.2:1;
+ G.es.forEach(e=>{if(e.hp<=0)return;e.st-=dt;e.ch-=dt;e.cd-=dt;e.fl-=dt;e.tm-=dt*k;e.x+=e.kv*dt;e.kv*=.88;if(e.st>0||G.lock)return;
+  let t=p;if(e.ch>0){const o=G.es.filter(o=>o!==e&&o.hp>0).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];if(o)t=o}
+  const dx=t.x-e.x,ad=Math.abs(dx),sg=Math.sign(dx);
+  if(e.t==0||e.t==2||e.t==3){if(ad<(e.t==3?340:300))e.x+=sg*[60,0,40,95][e.t]*k*dt}
+  if(e.t==1){if(ad<340){if(ad<150)e.x-=sg*50*k*dt;else if(ad>220)e.x+=sg*40*k*dt;e.y+=(p.y-70-e.y)*dt*.8*k;if(e.tm<=0){e.tm=2;G.pr.push({x:e.x,y:e.y+8,vx:sg*170,vy:(p.y+10-e.y)*.7,d:8,l:3})}}}
+  if(e.t==4)bossAI(e,dt,k);
+  if(t===p){if(Math.abs(e.x+e.w/2-p.x-7)<(e.w+p.w)/2&&Math.abs(e.y+e.h/2-p.y-p.h/2)<(e.h+p.h)/2&&!(e.ch>0)){if(e.t==3)hitE(e,9);else if(e.cd<=0){hurt(e.t==4?16:e.t==2?14:8,e);e.cd=.8}}}
+  else if(Math.abs(e.x-t.x)<22&&e.cd<=0){hitE(t,1);e.cd=.5}});
+ G.pr.forEach(b=>{b.x+=b.vx*dt*k;b.y+=(b.vy||0)*dt*k;b.l-=dt;if(Math.abs(b.x+3-p.x-7)<10&&Math.abs(b.y-p.y-15)<18){hurt(b.d,b);b.l=0}});G.pr=G.pr.filter(b=>b.l>0);
+ G.es=G.es.filter(e=>e.hp>0||e.boss);G.fx.forEach(f=>{f.l-=dt;if(!f.gh&&!f.r&&!f.a&&!f.fin){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=500*dt}});G.fx=G.fx.filter(f=>f.l>0);
+ G.bg.forEach(b=>{const pt=v.p;b.x+=(pt=='snow'?-8:pt=='rain'?-40:pt=='petal'?-20:5)*b.z*dt;b.y+=(pt=='ember'||pt=='spark'?-30:pt=='rain'?420:pt=='petal'?30:35)*b.z*dt;if(b.y>370)b.y=-5;if(b.y<-8)b.y=365;if(b.x<-8)b.x=645;if(b.x>650)b.x=-5});
+ if(p.cbt<=0)p.cb=0;
+ const gate=G.es.find(e=>e.boss||e.mid),open=gate?gate.hp<=0:G.k>=Math.ceil((G.es.length+G.k)*.6);G.open=open;
+ if(open&&!G.fin&&!G.lock&&p.x>W+20){if(G.isB)return;endCh()}
+ if(G.lose==0&&G.es.find(e=>e.boss&&G.v==0&&e.hp<=e.mx*.35)){G.lose=1;G.lock=1;G.fl=.5;sfx('fin');talk(['Witness: Your guard drops for one heartbeat. That is all it takes.','Narrator: A silver seal pierces his chest. Adam Vale shatters into seven threads of light.'],()=>{G.es.find(e=>e.boss).hp=0;endCh()},'#dddddd')}}
+function bossAI(e,dt,k){const p=G.p,dx=p.x-e.x,sg=Math.sign(dx),ph=e.hp>e.mx*.66?1:e.hp>e.mx*.33?2:3;if(G.v==8&&G.c==2&&e.hp<e.mx*.25)e.ph4=1;
+ if(e.wu>0){e.wu-=dt*k;if(e.wu<=0)fire(e,sg,ph);return}
+ if(e.at>0){e.at-=dt*k;e.x+=e.vx*dt*k;if(e.at<=0)e.vx=0;return}
+ if(Math.abs(dx)<560)e.x+=sg*(35+ph*12)*k*dt;e.tm-=0;
+ if(e.tm<=0){e.tm=Math.max(.9,2.2-ph*.35)/k;e.wu=.45;e.k=Math.floor(rnd()*(ph>1?3:2));burst(e.x+e.w/2,e.y-6,'#ff4040',5,60)}}
+function fire(e,sg,ph){if(e.k==0){e.vx=sg*340;e.at=.4}else if(e.k==1){const n=3+ph*2+(e.ph4?2:0);for(let i=0;i<n;i++){const a=Math.atan2(G.p.y-e.y,G.p.x-e.x)+(i-(n-1)/2)*.22;G.pr.push({x:e.x+e.w/2,y:e.y+14,vx:Math.cos(a)*190,vy:Math.sin(a)*190,d:9,l:3})}}else{sfx('boom');G.sh=8;G.pr.push({x:e.x,y:GY-8,vx:-240,vy:0,d:12,l:3},{x:e.x+e.w,y:GY-8,vx:240,vy:0,d:12,l:3})}}
+// ---- render
+function bgShape(s,xx,h,c){const y=GY;x.fillStyle=c;
+ if(s==0)x.fillRect(xx,y-h,10,h);else if(s==1){x.fillRect(xx,y-h,4,h);x.fillRect(xx-14,y-h+14,32,3)}
+ else if(s==2){x.beginPath();x.moveTo(xx-14,y);x.lineTo(xx,y-h);x.lineTo(xx+14,y);x.fill()}
+ else if(s==3){x.fillRect(xx,y-h,26,h);x.fillRect(xx+4,y-h-14,6,14)}
+ else if(s==4){x.fillRect(xx,y-h,28,h);x.fillRect(xx+6,y-h-10,16,10);x.fillRect(xx+11,y-h-20,6,10)}
+ else if(s==5){x.beginPath();x.moveTo(xx,y);x.lineTo(xx+6,y-h);x.lineTo(xx+12,y);x.fill()}
+ else if(s==6){x.fillRect(xx,y-h,24,h);x.fillStyle='#5af8';for(let j=0;j<h;j+=14)x.fillRect(xx+4,y-h+j+4,4,4)}
+ else if(s==7){x.fillRect(xx,y-h/2,30,h/2);x.beginPath();x.moveTo(xx-4,y-h/2);x.lineTo(xx+15,y-h/2-14);x.lineTo(xx+34,y-h/2);x.fill()}
+ else{x.beginPath();x.moveTo(xx-12,y);x.lineTo(xx+4,y-h);x.lineTo(xx+20,y);x.fill()}}
+function body(px,py,f,c,st,o){// pixel-art figure drawn from rects
+ const r=(a,b,w,h)=>x.fillRect(Q(px+a),Q(py+b),Q(w)||2,Q(h)||2),w=Math.sin(st*14)*(o.run?3:0);
+ x.fillStyle=o.cl;r(f>0?-6:10,6,8,16);x.fillStyle='#2a2020';r(2+w,22,4,8);r(8-w,22,4,8);x.fillStyle=c;r(1,8,12,14);x.fillStyle='#e0b898';r(3,0,8,8);x.fillStyle='#000';r(f>0?8:3,3,2,2);
+ x.fillStyle=o.ac;r(f>0?11:-3,12,4,3);if(o.atk){x.fillStyle='#ddd';r(f>0?14:-16,8,10,3)}if(o.blk){x.fillStyle=o.ac;r(f>0?12:-2,6,4,14)}}
+function draw(){const v=V[G.v],p=G.p;x.save();
+ const g=x.createLinearGradient(0,0,0,GY);g.addColorStop(0,v.sky[0]);g.addColorStop(1,v.sky[1]);x.fillStyle=g;x.fillRect(0,0,640,360);
+ let cam=cl(p.x-240,0,W+80-640);if(G.fin>0){x.translate(320,180);x.scale(1.3,1.3);x.translate(-320,-180)}
+ if(G.sh>.5)x.translate((rnd()-.5)*G.sh,(rnd()-.5)*G.sh);
+ for(let l=0;l<2;l++){const sp=l?.55:.3,sd=l?'#0006':'#0004';for(let i=-1;i<12;i++){const xx=i*84-(cam*sp%84),h=40+((i*7+G.v*3+l*5)%6)*14;bgShape(v.s,xx,h+l*14,l?'#00000044':'#0000002a')}}
+ if(G.v==8){x.fillStyle='#f50';x.fillRect(0,GY+30,640,30)}
+ x.save();x.translate(-Q(cam),0);
+ x.fillStyle='#241c1c';x.fillRect(0,GY,W+120,70);x.fillStyle=v.c+'88';x.fillRect(0,GY,W+120,3);
+ G.pl.forEach(q=>{x.fillStyle='#3a2f2f';x.fillRect(q.x,q.y,q.w,7);x.fillStyle=v.c+'88';x.fillRect(q.x,q.y,q.w,2)});
+ x.fillStyle=G.open?v.c:'#444';x.fillRect(W+30,GY-70,28,70);x.fillStyle='#000a';x.fillRect(W+36,GY-60,16,60);
+ G.es.forEach(e=>{if(e.hp<=0)return;const c=e.fl>0?'#fff':e.ch>0?'#c43c8c':e.st>0?'#888':['#9a2a2a','#b86a2a','#5a2a6a','#c8a020','#6a1020'][e.t];
+  if(e.t==1){x.fillStyle=c;x.fillRect(Q(e.x),Q(e.y+4),16,8);x.fillRect(Q(e.x-8),Q(e.y),8,6);x.fillRect(Q(e.x+16),Q(e.y),8,6)}
+  else{body(e.x,e.y+(e.h-30),Math.sign(p.x-e.x)||1,c,G.t+e.x,{cl:c,ac:'#ccc',run:1});if(e.boss||e.mid){x.fillStyle='#ff4040';x.fillRect(Q(e.x),Q(e.y-8),e.w*(e.hp/e.mx),3)}}
+  if(e.wu>0){x.fillStyle='#f33';x.fillRect(Q(e.x+e.w/2-2),Q(e.y-22),4,10);x.fillRect(Q(e.x+e.w/2-2),Q(e.y-9),4,4)}});
+ G.pr.forEach(b=>{x.fillStyle='#ff6040';x.fillRect(Q(b.x),Q(b.y),6,6)});
+ const o={cl:v.c,ac:v.c,run:Math.abs(p.vx)>30&&p.gr,atk:p.as>0,blk:K.b};x.globalAlpha=p.inv>0?.5:1;
+ if(p.sq){x.translate(p.x+7,p.y+30);x.scale(1-p.sq*.4,1+p.sq*.5);x.translate(-p.x-7,-p.y-30)}
+ body(p.x,p.y,p.f,p.sh>0?'#fff':G.v==2&&p.cur>.5?'#d4a017':'#c8c8d0',G.t,o);x.globalAlpha=1;
+ G.fx.forEach(f=>{const a=Math.max(0,f.l*2);x.globalAlpha=Math.min(1,a);
+  if(f.r){x.strokeStyle=f.c;x.lineWidth=4;const r=f.r*(1.3-f.l);x.strokeRect(Q(f.x-r),Q(f.y-r),Q(2*r),Q(2*r))}
+  else if(f.a){x.fillStyle=f.c;for(let i=0;i<5;i++)x.fillRect(Q(f.x+f.f*Math.cos(i*.5-1)*26-4),Q(f.y+Math.sin(i*.5-1)*(f.k==2?30:22)),8,6)}
+  else if(f.gh){x.fillStyle=f.c;x.fillRect(Q(f.x),Q(f.y),14,30)}
+  else if(f.fin){}
+  else{x.fillStyle=f.c;x.fillRect(Q(f.x),Q(f.y),f.s,f.s)}x.globalAlpha=1});
+ x.restore();
+ x.fillStyle='#fff8';G.bg.forEach(b=>{const s=v.p=='rain'?[2,8]:[b.z>.8?4:2,b.z>.8?4:2];x.fillStyle=v.p=='spark'?'#ffd040':v.p=='ember'?'#ff7030':v.p=='petal'?'#ff80c0':v.p=='rain'?'#9cf8':'#fffa';x.fillRect(Q(b.x),Q(b.y),s[0],s[1])});
+ if(G.fin>0){x.fillStyle='#fff';x.save();x.translate(320,180);x.rotate(-.5);x.globalAlpha=Math.min(1,G.fin);x.fillRect(-500,-3-(1.5-G.fin)*10,1000,6);x.restore();x.globalAlpha=1;x.fillStyle='#fff';x.font='bold 28px Georgia';x.textAlign='center';x.fillText('FINISHING BLOW',320,90)}
+ if(G.fl>0){x.fillStyle='rgba(255,255,255,'+Math.min(1,G.fl*10)+')';x.fillRect(0,0,640,360)}
+ x.restore();
+ // HUD
+ x.fillStyle='#0008';x.fillRect(8,8,152,12);x.fillStyle=v.c;x.fillRect(10,10,148*cl(p.hp/p.max,0,1),8);x.fillStyle='#fff';x.font='10px sans-serif';x.textAlign='left';
+ x.fillText(v.pw+(p.pc>0?' '+p.pc.toFixed(1)+'s':' ready')+(G.v==2?' Gold '+(p.cur*100|0)+'%':G.v==3?' Rage '+(p.rage|0):G.v==4?' Identity '+(p.id|0)+'%':G.v==6?(p.fed>0?' Fed':' Starving'):''),10,32);
+ const bs=G.es.find(e=>e.boss);if(bs&&bs.hp>0){x.fillStyle='#0008';x.fillRect(180,8,300,10);x.fillStyle='#d03030';x.fillRect(182,10,296*bs.hp/bs.mx,6);x.fillStyle='#fff';x.textAlign='center';x.fillText(bs.boss,330,30)}
+ if(G.card>0&&!G.lock){x.globalAlpha=Math.min(1,G.card);x.fillStyle='#fff';x.textAlign='center';x.font='bold 20px Georgia';x.fillText(G.a[0],320,120);x.font='13px Georgia';x.fillText(G.a[1],320,142);x.globalAlpha=1}
+ x.fillStyle='#000';x.fillRect(0,0,640,G.lock?22:0);x.fillRect(0,G.lock?338:360,640,22)}
+document.addEventListener('pointerdown',ac,{once:true});
+hub();
+</script></body></html>
